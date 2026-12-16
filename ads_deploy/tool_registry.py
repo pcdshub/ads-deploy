@@ -18,9 +18,8 @@ class ToolSource:
     package: str  # the package name as published in that ecosystem
     channel: str = "conda-forge"  # only meaningful for ecosystem == "conda"
     extra_pypi: tuple = ()  # extra, unpinned PyPI deps; only meaningful for ecosystem == "pypi"
-    # Prepended to a version resolved from upstream (e.g. by `ads-deploy
-    # install <tool>` with no version -- see install.py's
-    # _resolve_latest_version) before it's used as a directory/pin name.
+    # Canonical prefix for versions used as directory/pin names, whether the
+    # version came from upstream resolution or was supplied by the user.
     # pytmc's own ecosystem (PyPI) never reports a "v" itself, but every
     # existing pytmc toolenv directory is named "v2.22.1"-style, matching
     # its GitHub release tags -- without this, an auto-resolved "latest"
@@ -57,3 +56,11 @@ def get_source(tool: str) -> ToolSource:
             f"Unknown tool {tool!r}. Add it to ads_deploy/tool_registry.py's "
             "REGISTRY with its ecosystem ('pypi' or 'conda') and package name."
         ) from None
+
+
+def normalize_version(tool: str, version: str) -> str:
+    """Apply the registered canonical version prefix, if it is missing."""
+    prefix = get_source(tool).version_prefix
+    if prefix and not version.startswith(prefix):
+        return f"{prefix}{version}"
+    return version

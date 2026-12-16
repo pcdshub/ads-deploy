@@ -226,6 +226,9 @@ already built elsewhere -- it doesn't build anything itself):
   `ads-deploy install pytmc`) to install whatever's latest upstream right
   now -- a convenience for getting started, not a substitute for pinning a
   real deployment (see "Strict, reproducible installs" below).
+  Tools with a registered version prefix use it for the install directory
+  even when omitted: `pytmc/2.22.1` installs as `pytmc/v2.22.1`.
+  Path resolution also falls back to existing unprefixed installs.
 * `ads-deploy pathmunge <tool>/<version> [<tool2>/<version2> ...]` resolves
   one or more *already-installed* tool/versions and prints a single `PATH`
   fragment (all their executable directories joined together) to prepend --

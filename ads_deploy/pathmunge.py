@@ -42,7 +42,7 @@ _PATH_SEP = ";" if sys.platform == "win32" else ":"
 
 def resolve(tool: str, version: str) -> list:
     """Return the executable directories for an already-installed tool/version."""
-    project = toolenv.project_dir(tool, version)
+    project = toolenv.resolve_project_dir(tool, version)
     if not project.exists():
         raise RuntimeError(
             f"{tool}/{version} is not installed. Run:\n"

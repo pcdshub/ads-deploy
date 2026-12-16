@@ -38,7 +38,7 @@ import urllib.error
 import urllib.request
 
 from . import toolenv, util
-from .tool_registry import get_source
+from .tool_registry import get_source, normalize_version
 
 logger = logging.getLogger(__name__)
 
@@ -295,6 +295,7 @@ def install(
     tool: str, version: str, force: bool = False, save_lock: bool = False
 ) -> None:
     """Create the isolated pixi environment for ``tool==version`` if it doesn't exist."""
+    version = normalize_version(tool, version)
     project = toolenv.project_dir(tool, version)
     manifest = _render_manifest(tool, version)
     manifest_path = project / "pixi.toml"

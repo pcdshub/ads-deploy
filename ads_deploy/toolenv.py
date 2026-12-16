@@ -8,9 +8,11 @@ import logging
 import os
 import pathlib
 import sys
+
 import tomllib
 
 from . import util
+from .tool_registry import get_source, normalize_version
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +53,22 @@ def toolenv_root() -> pathlib.Path:
 def project_dir(tool: str, version: str) -> pathlib.Path:
     """The per-(tool, version) pixi project directory (holds pixi.toml + .pixi/)."""
     return toolenv_root() / tool / version
+
+
+def resolve_project_dir(tool: str, version: str) -> pathlib.Path:
+    """Prefer the canonical version directory, falling back to legacy names."""
+    canonical_version = normalize_version(tool, version)
+    prefix = get_source(tool).version_prefix
+    legacy_version = (
+        canonical_version[len(prefix) :]
+        if prefix and len(canonical_version) > len(prefix)
+        else version
+    )
+    canonical = project_dir(tool, canonical_version)
+    legacy = project_dir(tool, legacy_version)
+    if canonical.exists() or canonical == legacy:
+        return canonical
+    return legacy
 
 
 def pixi_platform() -> str:
