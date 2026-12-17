@@ -1,0 +1,48 @@
+name: PCDS Standard Testing
+
+on:
+  push:
+  pull_request:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    uses: pcdshub/pcds-ci-helpers/.github/workflows/pre-commit.yml@9056140f6458a710e7ef4823d9f65fe5d8c32f45
+    with:
+      args: "--all-files"
+
+  pip-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.12"
+            experimental: false
+          - python-version: "3.13"
+            experimental: true
+    uses: pcdshub/pcds-ci-helpers/.github/workflows/python-pip-test.yml@9056140f6458a710e7ef4823d9f65fe5d8c32f45
+    with:
+      package-name: ads_deploy
+      python-version: ${{ matrix.python-version }}
+      experimental: ${{ matrix.experimental }}
+      testing-extras: pytest
+
+  windows-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+      - name: Install project and pytest
+        run: uv pip install --system . pytest
+      - name: Test
+        run: python -m pytest ads_deploy/tests

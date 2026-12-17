@@ -262,7 +262,9 @@ def _share_with_all_users(project) -> None:
 
     failed = []
     for path, recursive in _acl_targets(pathlib.Path(project), skip):
-        takeown = ["takeown", "/F", str(path)] + (["/R", "/D", "Y"] if recursive else [])
+        takeown = ["takeown", "/F", str(path)] + (
+            ["/R", "/D", "Y"] if recursive else []
+        )
         icacls = ["icacls", str(path), "/reset"] + (["/T", "/C"] if recursive else [])
         subprocess.run(takeown, capture_output=True)
         if subprocess.run(icacls, capture_output=True).returncode != 0:
